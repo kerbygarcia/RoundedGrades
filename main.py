@@ -72,9 +72,9 @@ class StatsDashboard(tk.Tk):
         self.resizable(True, True)
         self.configure(bg="#f0f4f8")
 
-        # Track checkbox state (default to False/Unchecked)
         self.round_var = tk.BooleanVar(value=False)
-        self.data = generate_sample_data(round_data=self.round_var.get())
+        self.raw_data = np.random.normal(loc=75, scale=12, size=100)
+        self.data = self.raw_data.clip(0, 100)
 
         self._build_ui()
         self._refresh()                       # draw everything on start
@@ -288,20 +288,25 @@ class StatsDashboard(tk.Tk):
     # ── callback logic ───────────────────────────────────────────────────────
 
     def _on_toggle_round(self):
-        """Triggered automatically when the checkbox is checked/unchecked."""
-        self._new_sample()
+        """Processes the existing data based on the checkbox state."""
+        if self.round_var.get():
+            self.data = self.raw_data.round().clip(0, 100)
+        else:
+            self.data = self.raw_data.clip(0, 100)
+            
+        self._refresh()
 
     def _new_sample(self):
-        """Generate a fresh random dataset based on checkbox rule."""
-        np.random.seed(None)   # different seed each time
-        is_rounded = self.round_var.get()
+        """Generate a completely fresh random dataset."""
+        np.random.seed(None)   
         
-        raw_data = np.random.normal(loc=75, scale=12, size=100)
-        if is_rounded:
-            self.data = raw_data.round().clip(0, 100)
+        self.raw_data = np.random.normal(loc=75, scale=12, size=100)
+        
+        if self.round_var.get():
+            self.data = self.raw_data.round().clip(0, 100)
             self.status_var.set("Using newly generated ROUNDED sample data (n=100)")
         else:
-            self.data = raw_data.clip(0, 100)
+            self.data = self.raw_data.clip(0, 100)
             self.status_var.set("Using newly generated CONTINUOUS sample data (n=100)")
             
         self._refresh()
